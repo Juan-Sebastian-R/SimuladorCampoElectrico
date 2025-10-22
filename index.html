@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Simulador interactivo de campos eléctricos con visualización de fuerzas de Coulomb">
+  <meta name="keywords" content="física, campo eléctrico, fuerzas, Coulomb, simulación, educativo">
+  <title>Simulador de Campos Eléctricos — Prototipo v2.1</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header>
+    <h1>Simulador de Campos Eléctricos</h1>
+    <div class="header-actions">
+      <button id="themeToggle" class="theme-toggle" title="Cambiar tema">
+        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <button id="aboutBtn" class="about-btn" title="Acerca de">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        Acerca de
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="control-panel">
+      <section class="group">
+        <h3>Tipo de simulación</h3>
+        <label for="simulationType">Modo de simulación</label>
+        <select id="simulationType" aria-label="Tipo de simulación">
+          <option value="point-charges">Cargas puntuales</option>
+          <option value="continuous-distributions">Distribuciones continuas</option>
+          <option value="mixed">Superposición mixta</option>
+          <option value="exercises">Ejercicios interactivos</option>
+        </select>
+      </section>
+
+      <section class="group">
+        <h3>Configuración del lienzo</h3>
+        <label for="w">Ancho × Alto (px)</label>
+        <div class="row">
+          <input type="number" id="w" value="900" min="300" max="1920" step="10" aria-label="Ancho del canvas" />
+          <input type="number" id="h" value="540" min="200" max="1080" step="10" aria-label="Alto del canvas" />
+        </div>
+        <input type="color" id="bg" value="#0a0f1e" style="display: none;" />
+      </section>
+
+      <!-- Sección para cargas puntuales -->
+      <section class="group" id="pointChargeSection">
+        <h3>Agregar carga</h3>
+        <label for="mag">Magnitud (Q)</label>
+        <input type="number" id="mag" value="1" step="0.1" min="-10" max="10" aria-label="Magnitud de la carga" />
+        <label for="sign">Signo</label>
+        <select id="sign" aria-label="Signo de la carga">
+          <option value="+">Positiva (+)</option>
+          <option value="-">Negativa (-)</option>
+        </select>
+        <input type="color" id="clr" value="#22d3ee" style="display: none;" />
+        <div class="row" style="margin-top:10px">
+          <button class="btn ok" id="add" type="button">
+            <span>➕</span> Añadir carga
+          </button>
+          <button class="btn" id="clear" type="button">
+            <span>🗑️</span> Limpiar
+          </button>
+        </div>
+      </section>
+
+      <!-- Sección para distribuciones continuas -->
+      <section class="group" id="continuousDistributionSection" style="display: none;">
+        <h3>Tipo de distribución</h3>
+        <label for="distributionType">Geometría</label>
+        <select id="distributionType" aria-label="Tipo de distribución continua">
+          <option value="line-infinite">Línea infinita</option>
+          <option value="line-finite">Línea finita</option>
+          <option value="ring">Anillo</option>
+          <option value="disk">Disco</option>
+          <option value="sphere">Esfera</option>
+          <option value="cylinder">Cilindro infinito</option>
+          <option value="parallel-plates">Placas paralelas</option>
+        </select>
+        
+        <label for="chargeDensity">Densidad de carga</label>
+        <input type="number" id="chargeDensity" value="1e-3" step="1e-4" min="-1e-2" max="1e-2" aria-label="Densidad de carga" />
+        <small class="help-text">C/m (línea), C/m² (superficie), C/m³ (volumen)</small>
+        
+        <!-- Parámetros específicos por geometría -->
+        <div id="distributionParams">
+          <!-- Parámetros para línea finita -->
+          <div id="lineParams" style="display: none;">
+            <label for="lineLength">Longitud (m)</label>
+            <input type="number" id="lineLength" value="2" step="0.1" min="0.1" max="10" aria-label="Longitud de la línea" />
+          </div>
+          
+          <!-- Parámetros para anillo -->
+          <div id="ringParams" style="display: none;">
+            <label for="ringRadius">Radio (m)</label>
+            <input type="number" id="ringRadius" value="1" step="0.1" min="0.1" max="5" aria-label="Radio del anillo" />
+          </div>
+          
+          <!-- Parámetros para disco -->
+          <div id="diskParams" style="display: none;">
+            <label for="diskRadius">Radio (m)</label>
+            <input type="number" id="diskRadius" value="1" step="0.1" min="0.1" max="5" aria-label="Radio del disco" />
+          </div>
+          
+          <!-- Parámetros para esfera -->
+          <div id="sphereParams" style="display: none;">
+            <label for="sphereRadius">Radio (m)</label>
+            <input type="number" id="sphereRadius" value="1" step="0.1" min="0.1" max="5" aria-label="Radio de la esfera" />
+          </div>
+          
+          <!-- Parámetros para cilindro -->
+          <div id="cylinderParams" style="display: none;">
+            <label for="cylinderRadius">Radio (m)</label>
+            <input type="number" id="cylinderRadius" value="1" step="0.1" min="0.1" max="5" aria-label="Radio del cilindro" />
+          </div>
+          
+          <!-- Parámetros para placas paralelas -->
+          <div id="platesParams" style="display: none;">
+            <label for="plateWidth">Ancho (m)</label>
+            <input type="number" id="plateWidth" value="3" step="0.1" min="0.5" max="8" aria-label="Ancho de las placas" />
+            <label for="plateSeparation">Separación (m)</label>
+            <input type="number" id="plateSeparation" value="2" step="0.1" min="0.2" max="5" aria-label="Separación entre placas" />
+          </div>
+        </div>
+        
+        <div class="row" style="margin-top:15px">
+          <button class="btn ok" id="addDistribution" type="button">
+            <span>➕</span> Añadir distribución
+          </button>
+          <button class="btn" id="clearDistributions" type="button">
+            <span>🗑️</span> Limpiar
+          </button>
+        </div>
+      </section>
+
+      <!-- Sección para ejercicios interactivos -->
+      <section class="group" id="exerciseSection" style="display: none;">
+        <h3>Ejercicios Interactivos</h3>
+        
+        <div class="exercise-selector">
+          <label for="exerciseSelect">Seleccionar ejercicio</label>
+          <select id="exerciseSelect" aria-label="Seleccionar ejercicio">
+            <option value="">-- Selecciona un ejercicio --</option>
+            <option value="basic-field">Campo eléctrico básico</option>
+            <option value="superposition">Principio de superposición</option>
+            <option value="field-lines">Líneas de campo</option>
+            <option value="potential">Potencial eléctrico</option>
+            <option value="force-analysis">Análisis de fuerzas</option>
+          </select>
+        </div>
+        
+        <div id="exerciseContent" class="exercise-content" style="display: none;">
+          <div class="exercise-header">
+            <h4 id="exerciseTitle">Título del ejercicio</h4>
+            <div class="exercise-progress">
+              <span id="exerciseProgress">Pregunta 1 de 3</span>
+              <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="exercise-body">
+            <div id="exerciseDescription" class="exercise-description"></div>
+            <div id="exerciseQuestion" class="exercise-question"></div>
+            
+            <div class="answer-section">
+              <div id="multipleChoice" class="multiple-choice" style="display: none;">
+                <div class="options-container">
+                  <label class="option-label">
+                    <input type="radio" name="answer" value="a">
+                    <span id="optionA"></span>
+                  </label>
+                  <label class="option-label">
+                    <input type="radio" name="answer" value="b">
+                    <span id="optionB"></span>
+                  </label>
+                  <label class="option-label">
+                    <input type="radio" name="answer" value="c">
+                    <span id="optionC"></span>
+                  </label>
+                  <label class="option-label">
+                    <input type="radio" name="answer" value="d">
+                    <span id="optionD"></span>
+                  </label>
+                </div>
+              </div>
+              
+              <div id="numericAnswer" class="numeric-answer" style="display: none;">
+                <label for="numericInput">Respuesta numérica:</label>
+                <input type="number" id="numericInput" placeholder="Ingrese su respuesta" step="any">
+                <span id="unitLabel" class="unit-label"></span>
+              </div>
+              
+              <div id="clickAnswer" class="click-answer" style="display: none;">
+                <p class="instruction">Haz clic en el punto indicado en el canvas</p>
+                <div id="clickFeedback" class="click-feedback"></div>
+              </div>
+            </div>
+            
+            <div class="exercise-controls">
+              <button id="hintBtn" class="btn hint-btn" type="button">
+                <span>💡</span> Pista
+              </button>
+              <button id="submitAnswer" class="btn ok" type="button">
+                <span>✓</span> Comprobar
+              </button>
+              <button id="nextQuestion" class="btn ok" type="button" style="display: none;">
+                <span>➡️</span> Siguiente
+              </button>
+            </div>
+            
+            <div id="exerciseFeedback" class="exercise-feedback" style="display: none;">
+              <div id="feedbackContent"></div>
+            </div>
+            
+            <div id="hintContent" class="hint-content" style="display: none;">
+              <h5>Pista:</h5>
+              <p id="hintText"></p>
+            </div>
+          </div>
+        </div>
+        
+        <div id="exerciseResults" class="exercise-results" style="display: none;">
+          <h4>¡Ejercicio completado!</h4>
+          <div class="results-summary">
+            <div class="score">
+              <span>Puntuación: </span>
+              <span id="finalScore">0/0</span>
+            </div>
+            <div class="percentage">
+              <span id="scorePercentage">0%</span>
+            </div>
+          </div>
+          <button disabled id ="restartExercise" class="btn ok" type="button">
+            <span>🔄</span> Repetir ejercicio
+          </button>
+          <button id="selectNewExercise" class="btn" type="button">
+            <span>📚</span> Nuevo ejercicio
+          </button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3>Capas de visualización</h3>
+        <label class="checkbox-label">
+          <input type="checkbox" id="toggleLines" checked> 
+          <span>Líneas de campo eléctrico</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="toggleVectors" checked> 
+          <span>Vectores de campo eléctrico</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="toggleLabels" checked> 
+          <span>Etiquetas de cargas</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="togglePairForces" checked> 
+          <span>Fuerzas entre pares</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="toggleNetForces">
+          <span>Fuerza neta</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="toggleProbe" checked> 
+          <span>Sonda del cursor</span>
+        </label>
+      </section>
+
+      <section class="group">
+        <h3>Escala física</h3>
+        <label for="scale">Escala (metros por píxel)</label>
+        <input type="number" id="scale" value="0.01" step="0.001" min="0.001" max="1" aria-label="Escala en metros por píxel" />
+        <small class="help-text">Ejemplo: 0.01 ⇒ 1 px = 1 cm</small>
+      </section>
+
+      <section class="group" id="mixedAnalysis" style="display: none;">
+        <h3>Análisis de superposición</h3>
+        <label class="checkbox-label">
+          <input type="checkbox" id="showContributions" checked> 
+          <span>Mostrar contribuciones separadas</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="showResultant" checked> 
+          <span>Mostrar campo resultante</span>
+        </label>
+        <div id="fieldAnalysis" class="field-analysis">
+          <!-- Información de análisis dinámico -->
+        </div>
+      </section>
+
+      <section class="group" id="chargesList">
+        <h3>Lista de cargas</h3>
+        <div id="charges" class="charges-list" role="list"></div>
+      </section>
+
+      <section class="group" id="distributionsList" style="display: none;">
+        <h3>Lista de distribuciones</h3>
+        <div id="distributions" class="charges-list" role="list"></div>
+      </section>
+
+      <section class="group">
+        <h3>Configuraciones</h3>
+        <div class="row">
+          <button class="btn" id="saveConfigBtn" type="button">
+            <span>💾</span> Guardar
+          </button>
+          <button class="btn" id="loadConfigBtn" type="button">
+            <span>📂</span> Cargar
+          </button>
+        </div>
+        <input type="file" id="loadConfigInput" accept=".json" style="display: none;" />
+      </section>
+
+      <section class="group">
+        <h3>Exportar</h3>
+        <div class="row">
+          <button class="btn" id="pngBtn" type="button">
+            <span>🖼️</span> PNG
+          </button>
+          <button class="btn" id="jsonBtn" type="button">
+            <span>📄</span> JSON
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="simulation-area">
+      <div class="toolbar">
+        <div class="physics-info">
+          <span>k = 8.9875×10⁹ N·m²/C²</span>
+        </div>
+        <div id="probeHud" class="probe-display" role="status" aria-live="polite"></div>
+      </div>
+
+      <div id="stage" class="stage">
+        <div class="simulation-mode-indicator" id="modeIndicator">Cargas Puntuales</div>
+        <canvas id="canvas" role="img" aria-label="Simulación de campo eléctrico"></canvas>
+      </div>
+      
+      <div id="metricsPanel" class="metrics" role="complementary"></div>
+      
+      <div class="legend" role="complementary"></div>
+    </main>
+  </div>
+
+  <!-- Modal de Acerca de -->
+  <div id="aboutModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      
+      <div class="modal-header">
+        <h2>Acerca del Simulador</h2>
+        <p class="modal-subtitle">Simulador Interactivo de Campos Eléctricos</p>
+      </div>
+
+      <div class="modal-body">
+        <div class="credits-section">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            Desarrolladores
+          </h3>
+          <div class="developer-cards">
+            <div class="developer-card">
+              <div class="developer-name">Ricardo Morales</div>
+              <div class="developer-role">Estudiante</div>
+            </div>
+            <div class="developer-card">
+              <div class="developer-name">Juan Rodríguez</div>
+              <div class="developer-role">Estudiante</div>
+            </div>
+            <div class="developer-card">
+              <div class="developer-name">Juan Prada</div>
+              <div class="developer-role">Estudiante</div>
+            </div>
+            <div class="developer-card">
+              <div class="developer-name">Ismael Viloria</div>
+              <div class="developer-role">Estudiante</div>
+            </div>
+            <div class="developer-card">
+              <div class="developer-name">José Villa</div>
+              <div class="developer-role">Estudiante</div>
+            </div>
+            <div class="developer-card">
+              <div class="developer-name">Sebastián Beltrán</div>
+              <div class="developer-role">Estudiante</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="credits-section">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            Información Académica
+          </h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <strong>Universidad:</strong>
+              <span>Universidad del Norte</span>
+            </div>
+            <div class="info-item">
+              <strong>Profesores:</strong>
+              <span>Camilo Espejo, Juan Miranda, Erick Tuirán</span>
+            </div>
+            <div class="info-item">
+              <strong>Asignatura:</strong>
+              <span>Física Electricidad - Geoexpofísica</span>
+            </div>
+            <div class="info-item">
+              <strong>Año:</strong>
+              <span>2025</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="credits-section">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+            Tecnologías
+          </h3>
+          <div class="tech-tags">
+            <span class="tech-tag">JavaScript</span>
+            <span class="tech-tag">HTML5 Canvas</span>
+            <span class="tech-tag">CSS3</span>
+            <span class="tech-tag">Física Computacional</span>
+          </div>
+        </div>
+
+        <div class="credits-section">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Versión
+          </h3>
+          <p class="version-text">Versión 1.0.0 - Octubre 20, 2025</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <p class="footer-text">
+        <strong>Simulador de Campo Eléctrico</strong> -  Universidad del Norte
+      </p>
+      <p class="footer-course">Física Electricidad - Geoexpofísica | <span class="footer-year">2025</span></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

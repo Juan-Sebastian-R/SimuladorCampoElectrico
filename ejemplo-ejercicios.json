@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "title": "Ejercicios Interactivos - Campo Eléctrico",
+    "description": "Colección de ejercicios interactivos para aprender conceptos de campo eléctrico",
+    "version": "1.0",
+    "created": "2024-12-19",
+    "author": "Simulador de Campos Eléctricos"
+  },
+  "exercises": {
+    "basic-field": {
+      "title": "Campo Eléctrico Básico",
+      "description": "Conceptos fundamentales del campo eléctrico y sus unidades",
+      "difficulty": "básico",
+      "topics": ["unidades", "intensidad", "cálculos básicos"],
+      "estimatedTime": "10 minutos"
+    },
+    "superposition": {
+      "title": "Principio de Superposición",
+      "description": "Cómo se combinan los campos eléctricos de múltiples cargas",
+      "difficulty": "intermedio",
+      "topics": ["superposición", "suma vectorial", "cancelación"],
+      "estimatedTime": "15 minutos"
+    },
+    "field-lines": {
+      "title": "Líneas de Campo Eléctrico",
+      "description": "Interpretación y análisis de líneas de campo",
+      "difficulty": "básico",
+      "topics": ["líneas de campo", "densidad", "dirección"],
+      "estimatedTime": "12 minutos"
+    },
+    "potential": {
+      "title": "Potencial Eléctrico",
+      "description": "Relación entre campo eléctrico y potencial",
+      "difficulty": "avanzado",
+      "topics": ["potencial", "gradiente", "energía"],
+      "estimatedTime": "20 minutos"
+    },
+    "force-analysis": {
+      "title": "Análisis de Fuerzas",
+      "description": "Aplicación de la ley de Coulomb y análisis de fuerzas",
+      "difficulty": "intermedio",
+      "topics": ["ley de Coulomb", "fuerzas", "equilibrio"],
+      "estimatedTime": "18 minutos"
+    }
+  },
+  "usage": {
+    "instructions": [
+      "Selecciona el modo 'Ejercicios interactivos' en el simulador",
+      "Elige un ejercicio del menú desplegable",
+      "Lee cuidadamente las preguntas y observa la simulación",
+      "Utiliza las pistas si necesitas ayuda",
+      "Responde todas las preguntas para completar el ejercicio"
+    ],
+    "features": [
+      "Preguntas de opción múltiple",
+      "Respuestas numéricas con tolerancia",
+      "Ejercicios de click interactivo en el canvas",
+      "Sistema de pistas contextuales",
+      "Retroalimentación inmediata",
+      "Puntuación y evaluación automática"
+    ]
+  }
+}

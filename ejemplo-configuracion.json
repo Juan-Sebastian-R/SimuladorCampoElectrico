@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "version": "2.0",
+    "type": "configuration",
+    "timestamp": "2025-09-29T15:30:00.000Z",
+    "description": "Configuración de ejemplo - Sistema de tres cargas"
+  },
+  "canvas": {
+    "width": 800,
+    "height": 600,
+    "background": "#0a0f1e"
+  },
+  "charges": [
+    {
+      "id": 1,
+      "q": 2,
+      "x": 200,
+      "y": 300,
+      "color": "#22d3ee",
+      "radius": 12
+    },
+    {
+      "id": 2,
+      "q": -1.5,
+      "x": 400,
+      "y": 200,
+      "color": "#fb7185",
+      "radius": 12
+    },
+    {
+      "id": 3,
+      "q": 1,
+      "x": 600,
+      "y": 400,
+      "color": "#22d3ee",
+      "radius": 12
+    }
+  ],
+  "visualization": {
+    "showVectors": true,
+    "showLabels": true,
+    "showPairForces": true,
+    "showNetForces": false,
+    "showProbe": true,
+    "showFieldLines": true
+  },
+  "physics": {
+    "scale": 0.01
+  }
+}

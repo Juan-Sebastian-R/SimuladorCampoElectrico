@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "version": "2.1",
+    "type": "configuration",
+    "timestamp": "2025-09-29T16:00:00.000Z",
+    "description": "Ejemplo de distribuciones continuas - Disco cargado con campo radial"
+  },
+  "simulationMode": "continuous-distributions",
+  "canvas": {
+    "width": 900,
+    "height": 540,
+    "background": "#0a0f1e"
+  },
+  "charges": [],
+  "distributions": [
+    {
+      "id": 1,
+      "type": "disk",
+      "chargeDensity": 2e-6,
+      "parameters": {
+        "radius": 1.5
+      },
+      "position": {
+        "x": 300,
+        "y": 270
+      },
+      "color": "#22d3ee",
+      "visible": true
+    },
+    {
+      "id": 2,
+      "type": "ring",
+      "chargeDensity": -1e-6,
+      "parameters": {
+        "radius": 2.5
+      },
+      "position": {
+        "x": 300,
+        "y": 270
+      },
+      "color": "#fb7185",
+      "visible": true
+    },
+    {
+      "id": 3,
+      "type": "parallel-plates",
+      "chargeDensity": 3e-6,
+      "parameters": {
+        "width": 3,
+        "separation": 1.5
+      },
+      "position": {
+        "x": 600,
+        "y": 270
+      },
+      "color": "#10b981",
+      "visible": true
+    }
+  ],
+  "visualization": {
+    "showVectors": true,
+    "showLabels": true,
+    "showPairForces": false,
+    "showNetForces": false,
+    "showProbe": true,
+    "showFieldLines": true
+  },
+  "physics": {
+    "scale": 0.01
+  }
+}

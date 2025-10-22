@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "version": "2.1",
+    "type": "configuration",
+    "timestamp": "2025-10-02T16:30:00.000Z",
+    "description": "Prueba de placas paralelas - Verificación de funcionalidad"
+  },
+  "simulationMode": "continuous-distributions",
+  "canvas": {
+    "width": 900,
+    "height": 540,
+    "background": "#0a0f1e"
+  },
+  "charges": [],
+  "distributions": [
+    {
+      "id": 1,
+      "type": "parallel-plates",
+      "chargeDensity": 2e-6,
+      "parameters": {
+        "width": 3,
+        "separation": 1.8
+      },
+      "position": {
+        "x": 450,
+        "y": 270
+      },
+      "color": "#fbbf24",
+      "visible": true
+    }
+  ],
+  "visualization": {
+    "showVectors": true,
+    "showLabels": true,
+    "showPairForces": false,
+    "showNetForces": false,
+    "showProbe": true,
+    "showFieldLines": false
+  },
+  "physics": {
+    "scale": 0.01
+  }
+}
